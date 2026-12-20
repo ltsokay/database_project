@@ -1,5 +1,5 @@
 SET client_min_messages = warning;  -- скрыть служебные NOTICE
--- Интернет-магазин цифровых игр. PostgreSQL 12+
+-- Интернет-магазин цифровых игр
 DROP SCHEMA IF EXISTS shop CASCADE;
 CREATE SCHEMA shop;
 SET search_path = shop;

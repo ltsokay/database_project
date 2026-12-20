@@ -1,5 +1,5 @@
 SET client_min_messages = warning;  -- скрыть служебные NOTICE
--- Схема «звезда». Зерно факта: одна игра в одном оплаченном заказе
+-- Схема звезда. Одна игра в одном оплаченном заказе
 DROP SCHEMA IF EXISTS dwh CASCADE;
 CREATE SCHEMA dwh;
 

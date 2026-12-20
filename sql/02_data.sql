@@ -1,10 +1,10 @@
--- Тестовые (синтетические) данные
+-- Тестовые данные
 SET search_path = shop;
 SELECT setseed(0.42);
 
 INSERT INTO countries(name) VALUES ('Россия'),('США'),('Япония'),('Польша'),('Финляндия'),('Канада');
 INSERT INTO genres(name) VALUES ('RPG'),('Шутер'),('Стратегия'),('Симулятор'),('Инди'),('Гонки');
-INSERT INTO payment_methods(name) VALUES ('Карта'),('СБП'),('Электронный кошелёк');
+INSERT INTO payment_methods(name) VALUES ('Карта'),('СБП'),('Электронный кошелек');
 
 INSERT INTO users(username,email,country_id,registered_at)
 SELECT 'user'||g, 'user'||g||'@example.com', 1+(g%6), timestamp '2024-01-01' + random()*interval '365 days'
@@ -23,7 +23,7 @@ INSERT INTO orders(user_id,created_at)
 SELECT 1+floor(random()*1000)::int, timestamp '2025-01-01' + random()*interval '700 days'
 FROM generate_series(1,20000);
 
--- 1-3 позиции в заказе: каждый 3-й и каждый 5-й заказ получает дополнительную игру
+-- 1-3 позиции в заказе: каждый 3 и каждый 5 заказ получает дополнительную игру
 INSERT INTO order_items(order_id,game_id,unit_price)
 SELECT o.order_id, g.game_id, g.price
 FROM orders o
