@@ -1,0 +1,124 @@
+SET
+SET
+DROP INDEX
+ANALYZE
+ этап 
+------
+ До
+(1 row)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=820.39..820.47 rows=31 width=54) (actual time=22.006..22.013 rows=28 loops=1)
+   Sort Key: o.created_at DESC
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=4429
+   ->  Nested Loop Left Join  (cost=412.69..819.62 rows=31 width=54) (actual time=0.961..21.986 rows=28 loops=1)
+         Buffers: shared hit=4429
+         ->  Nested Loop  (cost=8.73..382.76 rows=31 width=31) (actual time=0.082..2.544 rows=28 loops=1)
+               Buffers: shared hit=231
+               ->  Nested Loop  (cost=8.59..377.89 rows=31 width=28) (actual time=0.080..2.476 rows=28 loops=1)
+                     Buffers: shared hit=175
+                     ->  Hash Join  (cost=8.30..370.03 rows=20 width=19) (actual time=0.073..2.281 rows=21 loops=1)
+                           Hash Cond: (o.user_id = u.user_id)
+                           Buffers: shared hit=112
+                           ->  Seq Scan on orders o  (cost=0.00..309.00 rows=20000 width=16) (actual time=0.006..1.104 rows=20000 loops=1)
+                                 Buffers: shared hit=109
+                           ->  Hash  (cost=8.29..8.29 rows=1 width=11) (actual time=0.014..0.016 rows=1 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=3
+                                 ->  Index Scan using users_username_key on users u  (cost=0.28..8.29 rows=1 width=11) (actual time=0.009..0.010 rows=1 loops=1)
+                                       Index Cond: ((username)::text = 'user42'::text)
+                                       Buffers: shared hit=3
+                     ->  Index Scan using order_items_pkey on order_items i  (cost=0.29..0.37 rows=2 width=13) (actual time=0.005..0.006 rows=1 loops=21)
+                           Index Cond: (order_id = o.order_id)
+                           Buffers: shared hit=63
+               ->  Index Scan using games_pkey on games g  (cost=0.14..0.16 rows=1 width=11) (actual time=0.001..0.001 rows=1 loops=28)
+                     Index Cond: (game_id = i.game_id)
+                     Buffers: shared hit=56
+         ->  Hash Right Join  (cost=403.96..405.01 rows=1 width=23) (actual time=0.690..0.691 rows=1 loops=28)
+               Hash Cond: (m.method_id = p.method_id)
+               Buffers: shared hit=4198
+               ->  Seq Scan on payment_methods m  (cost=0.00..1.03 rows=3 width=22) (actual time=0.001..0.001 rows=3 loops=26)
+                     Buffers: shared hit=26
+               ->  Hash  (cost=403.95..403.95 rows=1 width=9) (actual time=0.686..0.686 rows=1 loops=28)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=4172
+                     ->  Subquery Scan on p  (cost=403.94..403.95 rows=1 width=9) (actual time=0.684..0.684 rows=1 loops=28)
+                           Buffers: shared hit=4172
+                           ->  Limit  (cost=403.94..403.94 rows=1 width=13) (actual time=0.683..0.683 rows=1 loops=28)
+                                 Buffers: shared hit=4172
+                                 ->  Sort  (cost=403.94..403.94 rows=1 width=13) (actual time=0.683..0.683 rows=1 loops=28)
+                                       Sort Key: payments.payment_id DESC
+                                       Sort Method: quicksort  Memory: 25kB
+                                       Buffers: shared hit=4172
+                                       ->  Seq Scan on payments  (cost=0.00..403.93 rows=1 width=13) (actual time=0.383..0.680 rows=1 loops=28)
+                                             Filter: (order_id = o.order_id)
+                                             Rows Removed by Filter: 20393
+                                             Buffers: shared hit=4172
+ Planning:
+   Buffers: shared hit=157
+ Planning Time: 0.602 ms
+ Execution Time: 22.058 ms
+(51 rows)
+
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+ этап  
+-------
+ После
+(1 row)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=336.51..336.59 rows=31 width=54) (actual time=0.453..0.456 rows=28 loops=1)
+   Sort Key: o.created_at DESC
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=151 read=20
+   ->  Nested Loop Left Join  (cost=7.42..335.75 rows=31 width=54) (actual time=0.080..0.439 rows=28 loops=1)
+         Join Filter: (m.method_id = payments.method_id)
+         Rows Removed by Join Filter: 37
+         Buffers: shared hit=151 read=20
+         ->  Nested Loop Left Join  (cost=7.42..333.54 rows=31 width=40) (actual time=0.074..0.401 rows=28 loops=1)
+               Buffers: shared hit=150 read=20
+               ->  Hash Join  (cost=7.13..75.46 rows=31 width=31) (actual time=0.058..0.239 rows=28 loops=1)
+                     Hash Cond: (i.game_id = g.game_id)
+                     Buffers: shared hit=87 read=1
+                     ->  Nested Loop  (cost=5.00..73.25 rows=31 width=28) (actual time=0.036..0.210 rows=28 loops=1)
+                           Buffers: shared hit=86 read=1
+                           ->  Nested Loop  (cost=4.72..65.39 rows=20 width=19) (actual time=0.031..0.061 rows=21 loops=1)
+                                 Buffers: shared hit=23 read=1
+                                 ->  Index Scan using users_username_key on users u  (cost=0.28..8.29 rows=1 width=11) (actual time=0.008..0.009 rows=1 loops=1)
+                                       Index Cond: ((username)::text = 'user42'::text)
+                                       Buffers: shared hit=3
+                                 ->  Bitmap Heap Scan on orders o  (cost=4.44..56.89 rows=20 width=16) (actual time=0.021..0.047 rows=21 loops=1)
+                                       Recheck Cond: (u.user_id = user_id)
+                                       Heap Blocks: exact=19
+                                       Buffers: shared hit=20 read=1
+                                       ->  Bitmap Index Scan on ix_orders_user  (cost=0.00..4.44 rows=20 width=0) (actual time=0.014..0.014 rows=21 loops=1)
+                                             Index Cond: (user_id = u.user_id)
+                                             Buffers: shared hit=1 read=1
+                           ->  Index Scan using order_items_pkey on order_items i  (cost=0.29..0.37 rows=2 width=13) (actual time=0.007..0.007 rows=1 loops=21)
+                                 Index Cond: (order_id = o.order_id)
+                                 Buffers: shared hit=63
+                     ->  Hash  (cost=1.50..1.50 rows=50 width=11) (actual time=0.016..0.016 rows=50 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on games g  (cost=0.00..1.50 rows=50 width=11) (actual time=0.005..0.008 rows=50 loops=1)
+                                 Buffers: shared hit=1
+               ->  Limit  (cost=0.29..8.30 rows=1 width=13) (actual time=0.005..0.005 rows=1 loops=28)
+                     Buffers: shared hit=63 read=19
+                     ->  Index Scan using ix_payments_order on payments  (cost=0.29..8.30 rows=1 width=13) (actual time=0.005..0.005 rows=1 loops=28)
+                           Index Cond: (order_id = o.order_id)
+                           Buffers: shared hit=63 read=19
+         ->  Materialize  (cost=0.00..1.04 rows=3 width=22) (actual time=0.000..0.000 rows=2 loops=28)
+               Buffers: shared hit=1
+               ->  Seq Scan on payment_methods m  (cost=0.00..1.03 rows=3 width=22) (actual time=0.001..0.002 rows=3 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=97 read=5
+ Planning Time: 0.580 ms
+ Execution Time: 0.492 ms
+(48 rows)
+
